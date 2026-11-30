@@ -7,7 +7,7 @@
 </head><body><div class="wrap">
 <h1>Shopee and Lazada Tipid Hacks</h1>
 <p class="sub">Giveaway winners and charity updates</p>
-<div class="tabs" role="tablist"><button class="on" id="t1" onclick="tab(1)">Giveaway Winners</button><button id="t2" onclick="tab(2)">Charity</button></div>
+<div class="tabs" role="tablist"><button class="on" id="t1" onclick="tab(1)">Giveaway Winners</button><button id="t2" onclick="tab(2)">Donation</button></div>
 
 <section id="p1">
   <div class="pills" id="pills"></div>
@@ -22,28 +22,27 @@
 <p class="hint hide" id="err">Could not load the data. Please refresh the page.</p>
 </div>
 <script>
-const $=id=>document.getElementById(id),CAP=50000;
+const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const peso=n=>'₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=d=>d?new Date(d+'T00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}):'—';
 const today=()=>new Date().toISOString().slice(0,10);
-let D={giveaways:[],donations:[]},sel=null,q='';
+let D={giveaways:[],donations:[]},sel=null;
 function tab(n){[1,2].forEach(i=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)})}
 function pills(){
   const l=[...D.giveaways].sort((a,b)=>a.date.localeCompare(b.date)),t=today();
-  $('pills').innerHTML=l.map(g=>`<button class="pill${g.id===sel?' on':''}" onclick="sel='${g.id}';q='';pills();showG()"><span>${esc(g.title)}</span><small>${g.date===t?'Today · ':g.date>t?'Upcoming · ':''}${fd(g.date)}</small></button>`).join('');
+  $('pills').innerHTML=l.map(g=>`<button class="pill${g.id===sel?' on':''}" onclick="sel='${g.id}';pills();showG()"><span>${esc(g.title)}</span><small>${g.date===t?'Today · ':g.date>t?'Upcoming · ':''}${fd(g.date)}</small></button>`).join('');
 }
-function box(o,i,c,hit){return `<div class="ord" style="--c:${c}"><div class="ono"><i>#${i+1}</i>${esc(o.id)}</div><div class="pn">${esc(o.item)}</div><div class="meta"><span>Amount <b>${peso(o.amt)}</b></span><span>Ordered <b>${fd(o.ordered)}</b></span><span>Delivered <b>${fd(o.delivered)}</b></span></div>${o.multi?'<span class="badge">Multiple items</span>':''}${o.amt>CAP?`<div class="hint">Reimbursement is capped at ${peso(CAP)}.</div>`:''}</div>`}
-function col(name,c,arr,f){
-  if(!arr||!arr.length)return '';const shown=arr.map((o,i)=>[o,i]).filter(([o])=>f(o));
-  return `<div class="plat" style="background:${c}">${name} · ${arr.length} winner${arr.length>1?'s':''}</div>`+(shown.length?shown.map(([o,i])=>box(o,i,c)).join(''):'<p class="hint">No match in this list.</p>');
+function box(o,i,c){return `<div class="ord" style="--c:${c}"><div class="top"><span class="no">${i+1}</span><span class="ono">${esc(o.id)}</span></div><div class="pn">${esc(o.item)}</div><div class="r"><small>Amount</small><b>${peso(o.amt)}</b></div><div class="r"><small>Ordered</small><b>${fd(o.ordered)}</b></div><div class="r"><small>Delivered</small><b>${fd(o.delivered)}</b></div>${o.multi?'<span class="badge">Multiple items</span>':''}</div>`}
+function col(name,c,arr){
+  if(!arr||!arr.length)return '';
+  return `<div><div class="plat" style="background:${c}">${name} Winners</div>${arr.map((o,i)=>box(o,i,c)).join('')}</div>`;
 }
 function showG(){
   const g=D.giveaways.find(x=>x.id===sel);
   if(!g){$('gv').innerHTML='<p class="hint">No giveaways posted yet.</p>';return}
-  const f=o=>!q||(o.id+' '+o.item).toLowerCase().includes(q.toLowerCase());
-  $('gv').innerHTML=`<div class="card"><h2>${esc(g.title)}</h2><p class="hint" style="margin:0">${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}Announced ${fd(g.date)}</p>${g.note?`<p style="white-space:pre-line;margin:10px 0 0">${esc(g.note)}</p>`:''}
-  <label for="s">Find your order</label><input id="s" type="search" placeholder="Type your order number or product" value="${esc(q)}" oninput="q=this.value;showG();$('s').focus();$('s').setSelectionRange(q.length,q.length)"></div>`+col('Lazada','var(--laz)',g.laz,f)+col('Shopee','var(--shp)',g.shp,f);
+  const L=col('Lazada','var(--laz)',g.laz),S=col('Shopee','var(--shp)',g.shp);
+  $('gv').innerHTML=`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}Announced ${fd(g.date)}</p></div><div class="cols${L&&S?'':' one'}">${L}${S}</div>`;
 }
 function mlabel(m){if(m==='all')return 'All time';if(m[0]==='y')return m.slice(2)+' (whole year)';const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleString('en',{month:'long',year:'numeric'})}
 function charity(first){
