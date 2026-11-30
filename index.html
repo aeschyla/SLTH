@@ -36,9 +36,17 @@ function pills(){
   $('pills').innerHTML=l.map(g=>`<button class="pill${g.id===sel?' on':''}" onclick="sel='${g.id}';pills();showG()"><span>${esc(g.title)}</span><small>${g.date===t?'Today · ':g.date>t?'Upcoming · ':''}${fd(g.date)}</small></button>`).join('');
 }
 function box(o,i,c){return `<div class="ord" style="--c:${c}"><div class="top"><span class="no">${i+1}</span><span class="ono">${esc(o.id)}</span></div><div class="pn">${esc(o.item)}</div><div class="r"><small>Amount</small><b>${o.amt==null?'—':peso(o.amt)}</b></div><div class="r"><small>Ordered</small><b>${fdt(o.ordered)}</b></div><div class="r"><small>Delivered</small><b>${fdt(o.delivered)}</b></div>${o.multi?'<span class="badge">Multiple items</span>':''}</div>`}
-function col(name,c,arr){
-  if(!arr||!arr.length)return '';
-  return `<div><div class="plat" style="background:${c}">${name} Winners</div>${arr.map((o,i)=>box(o,i,c)).join('')}</div>`;
+function plat(name,c){return `<div class="plat" style="background:${c}">${name} Winners</div>`}
+function grid(g){
+  const L=g.laz||[],S=g.shp||[],n=Math.max(L.length,S.length);
+  if(!n)return '';
+  if(L.length&&S.length){
+    let h=plat('Lazada','var(--laz)')+plat('Shopee','var(--shp)');
+    for(let i=0;i<n;i++)h+=(L[i]?box(L[i],i,'var(--laz)'):'<div></div>')+(S[i]?box(S[i],i,'var(--shp)'):'<div></div>');
+    return `<div class="cols">${h}</div>`;
+  }
+  const one=L.length?['Lazada','var(--laz)',L]:['Shopee','var(--shp)',S];
+  return `<div class="cols one">${plat(one[0],one[1])}${one[2].map((o,i)=>box(o,i,one[1])).join('')}</div>`;
 }
 const money=n=>'₱'+Number(n).toLocaleString('en-PH');
 const prize=p=>/^[\d,]+(\.\d+)?$/.test(String(p).trim())?'₱'+String(p).trim():esc(p);
@@ -48,8 +56,7 @@ function showG(){
   if(!g){$('gv').innerHTML='<p class="hint">No giveaways posted yet.</p>';return}
   const head=`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}Announced ${fd(g.date)}</p></div>`;
   if(g.type==='rank'){$('gv').innerHTML=head+`<div class="ranks">${(g.ranks||[]).map(rankBox).join('')}</div>`;return}
-  const L=col('Lazada','var(--laz)',g.laz),S=col('Shopee','var(--shp)',g.shp);
-  $('gv').innerHTML=head+`<div class="cols${L&&S?'':' one'}">${L}${S}</div>`;
+  $('gv').innerHTML=head+grid(g);
 }
 function mlabel(m){if(m==='all')return 'All time';if(m[0]==='y')return m.slice(2)+' (whole year)';const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleString('en',{month:'long',year:'numeric'})}
 function charity(first){
