@@ -15,17 +15,9 @@
      "multi": false
     },
     {
-     "id": "1126900648291735",
-     "item": "Chu Chu Beauty Heart Blush Duo in Dear Lily",
-     "amt": 2428.5,
-     "ordered": "2026-11-13",
-     "delivered": "2026-11-22",
-     "multi": true
-    },
-    {
      "id": "1126546022431590",
      "item": "Issy Lip Lacquer",
-     "amt": 1375.0,
+     "amt": 1375,
      "ordered": "2026-11-11",
      "delivered": "2026-11-20",
      "multi": true
@@ -44,14 +36,6 @@
      "amt": 1287.6,
      "ordered": "2026-11-10",
      "delivered": "2026-11-17",
-     "multi": true
-    },
-    {
-     "id": "1136289174523068",
-     "item": "JISULIFE Handheld Fan Life9",
-     "amt": 488.4,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-16",
      "multi": true
     },
     {
@@ -89,7 +73,7 @@
     {
      "id": "1126900648291735",
      "item": "iPhone 18 Pro Max",
-     "amt": 84591.0,
+     "amt": 84591,
      "ordered": "2026-11-12",
      "delivered": "2026-11-22",
      "multi": false
@@ -113,108 +97,92 @@
    ],
    "shp": [
     {
-     "id": "1136072389461052",
-     "item": "New Balance 540 Mens",
-     "amt": 1752.87,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-18",
+     "id": "2611111E7EA0UB",
+     "item": "Christy Ng Erin Small Wallet",
+     "amt": 1701,
+     "ordered": "2026-11-11 14:01",
+     "delivered": "2026-11-14 05:15",
      "multi": false
     },
     {
-     "id": "1126900648291735",
-     "item": "Chu Chu Beauty Heart Blush Duo in Dear Lily",
-     "amt": 2428.5,
-     "ordered": "2026-11-13",
-     "delivered": "2026-11-22",
+     "id": "2611111BMJ7AKS",
+     "item": "[Klaris] Best Seller Clearance Kit 6ea",
+     "amt": 619,
+     "ordered": "2026-11-11 07:31",
+     "delivered": "2026-11-18 13:39",
      "multi": true
     },
     {
-     "id": "1126546022431590",
-     "item": "Issy Lip Lacquer",
-     "amt": 1375.0,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-20",
-     "multi": true
-    },
-    {
-     "id": "1127449065173824",
-     "item": "EcoFlow Delta 3 1000",
-     "amt": 16899.2,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-18",
+     "id": "26111120KXRV8G",
+     "item": "LUXE ORGANIX Dandruff Control Silky Smooth Shampoo 240ml",
+     "amt": 149,
+     "ordered": "2026-11-11 12:09",
+     "delivered": "2026-11-20 19:14",
      "multi": false
     },
     {
-     "id": "1127345061937482",
-     "item": "Issy Active Foundation",
-     "amt": 1287.6,
-     "ordered": "2026-11-10",
-     "delivered": "2026-11-17",
-     "multi": true
-    },
-    {
-     "id": "1136289174523068",
-     "item": "JISULIFE Handheld Fan Life9",
-     "amt": 488.4,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-16",
-     "multi": true
-    },
-    {
-     "id": "1136403751200703",
-     "item": "Faboulash Coffee Collection",
-     "amt": 363.09,
-     "ordered": "2026-11-13",
-     "delivered": "2026-11-15",
-     "multi": true
-    },
-    {
-     "id": "1136314932231906",
-     "item": "blk cosmetics daydream airy matte tint",
-     "amt": 195.36,
-     "ordered": "2026-11-13",
-     "delivered": "2026-11-16",
-     "multi": true
-    },
-    {
-     "id": "1136148742916038",
-     "item": "【Bundle Set】 Anker Laptop Power Bank & Charger",
-     "amt": 978.45,
-     "ordered": "2026-11-13",
-     "delivered": "2026-11-19",
-     "multi": false
-    },
-    {
-     "id": "1135911965743028",
-     "item": "ora by SOLA Mood",
-     "amt": 112.86,
-     "ordered": "2026-11-10",
-     "delivered": "2026-11-12",
-     "multi": true
-    },
-    {
-     "id": "1126900648291735",
-     "item": "iPhone 18 Pro Max",
-     "amt": 84591.0,
+     "id": "2611125B18D9MY",
+     "item": "barenbliss BNB Roll To Definer Steel Mascara",
+     "amt": 162,
      "ordered": "2026-11-12",
-     "delivered": "2026-11-22",
+     "delivered": "2026-11-22 16:07",
      "multi": false
     },
     {
-     "id": "1135619974382061",
-     "item": "EcoFlow TRAIL 200 DC",
-     "amt": 2833.8,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-20",
-     "multi": false
-    },
-    {
-     "id": "1126628674193056",
-     "item": "Nike Revolution 7 Mens Road Running Shoes",
-     "amt": 2540.72,
-     "ordered": "2026-11-11",
-     "delivered": "2026-11-17",
+     "id": "2611110V0FPMUD",
+     "item": "[B1T1] VICE CO. Dew It All Liquid Blush",
+     "amt": 255,
+     "ordered": "2026-11-11 01:14",
+     "delivered": "2026-11-13 02:26",
      "multi": true
+    },
+    {
+     "id": "2611110SXM1Q27",
+     "item": "Judydoll 3D Four Partition 2 in 1 Highlight & Contour Palette",
+     "amt": 251,
+     "ordered": "2026-11-11 00:37",
+     "delivered": "2026-11-20 04:10",
+     "multi": false
+    },
+    {
+     "id": "26111120KXRV8G",
+     "item": "DOVE Serum Bar Niacinamide + Vitamin C and E 3s 90g",
+     "amt": 183,
+     "ordered": "2026-11-11 12:09",
+     "delivered": "2026-11-20 19:14",
+     "multi": false
+    },
+    {
+     "id": "2611100F447UKD",
+     "item": "Popique Overtime Setting Spray",
+     "amt": 990,
+     "ordered": "2026-11-10 03:28",
+     "delivered": "2026-11-15 19:60",
+     "multi": false
+    },
+    {
+     "id": "2611100C62W8SH",
+     "item": "blk cosmetics soft blur powder blush",
+     "amt": null,
+     "ordered": "2026-11-10 20:31",
+     "delivered": "2026-11-10 20:31",
+     "multi": false
+    },
+    {
+     "id": "2611100PGKN4X5",
+     "item": "Dr.G R.E.D Blemish Clear Soothing Cream Moisturizer",
+     "amt": 155,
+     "ordered": "2026-11-10 18:20",
+     "delivered": "2026-11-17 14:15",
+     "multi": false
+    },
+    {
+     "id": "2611110U41G2O2",
+     "item": "New Balance 1906 Unisex Sneakers Shoes - Grey",
+     "amt": 5790,
+     "ordered": "2026-11-11 09:01",
+     "delivered": "2026-11-16 13:54",
+     "multi": false
     }
    ],
    "type": "orders"
