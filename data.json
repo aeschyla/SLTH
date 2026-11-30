@@ -5,7 +5,6 @@
    "title": "Checkout Mo, Libre Ko! 11.11 Edition",
    "dates": "November 10–13, 2026",
    "date": "2026-11-30",
-   "note": "FOR THE WINNERS\nOnce your order has been successfully delivered, please send us a private message through Aes Chyla with:\n• A picture of your delivered product/s\n• A screenshot of your order details with the Order No. clearly visible\n\nReimbursement will be processed after successful delivery and verification. Please allow 1-3 business days.",
    "laz": [
     {
      "id": "1136072389461052",
@@ -112,7 +111,112 @@
      "multi": true
     }
    ],
-   "shp": []
+   "shp": [
+    {
+     "id": "1136072389461052",
+     "item": "New Balance 540 Mens",
+     "amt": 1752.87,
+     "ordered": "2026-11-11",
+     "delivered": "2026-11-18",
+     "multi": false
+    },
+    {
+     "id": "1126900648291735",
+     "item": "Chu Chu Beauty Heart Blush Duo in Dear Lily",
+     "amt": 2428.5,
+     "ordered": "2026-11-13",
+     "delivered": "2026-11-22",
+     "multi": true
+    },
+    {
+     "id": "1126546022431590",
+     "item": "Issy Lip Lacquer",
+     "amt": 1375.0,
+     "ordered": "2026-11-11",
+     "delivered": "2026-11-20",
+     "multi": true
+    },
+    {
+     "id": "1127449065173824",
+     "item": "EcoFlow Delta 3 1000",
+     "amt": 16899.2,
+     "ordered": "2026-11-11",
+     "delivered": "2026-11-18",
+     "multi": false
+    },
+    {
+     "id": "1127345061937482",
+     "item": "Issy Active Foundation",
+     "amt": 1287.6,
+     "ordered": "2026-11-10",
+     "delivered": "2026-11-17",
+     "multi": true
+    },
+    {
+     "id": "1136289174523068",
+     "item": "JISULIFE Handheld Fan Life9",
+     "amt": 488.4,
+     "ordered": "2026-11-11",
+     "delivered": "2026-11-16",
+     "multi": true
+    },
+    {
+     "id": "1136403751200703",
+     "item": "Faboulash Coffee Collection",
+     "amt": 363.09,
+     "ordered": "2026-11-13",
+     "delivered": "2026-11-15",
+     "multi": true
+    },
+    {
+     "id": "1136314932231906",
+     "item": "blk cosmetics daydream airy matte tint",
+     "amt": 195.36,
+     "ordered": "2026-11-13",
+     "delivered": "2026-11-16",
+     "multi": true
+    },
+    {
+     "id": "1136148742916038",
+     "item": "【Bundle Set】 Anker Laptop Power Bank & Charger",
+     "amt": 978.45,
+     "ordered": "2026-11-13",
+     "delivered": "2026-11-19",
+     "multi": false
+    },
+    {
+     "id": "1135911965743028",
+     "item": "ora by SOLA Mood",
+     "amt": 112.86,
+     "ordered": "2026-11-10",
+     "delivered": "2026-11-12",
+     "multi": true
+    },
+    {
+     "id": "1126900648291735",
+     "item": "iPhone 18 Pro Max",
+     "amt": 84591.0,
+     "ordered": "2026-11-12",
+     "delivered": "2026-11-22",
+     "multi": false
+    },
+    {
+     "id": "1135619974382061",
+     "item": "EcoFlow TRAIL 200 DC",
+     "amt": 2833.8,
+     "ordered": "2026-11-11",
+     "delivered": "2026-11-20",
+     "multi": false
+    },
+    {
+     "id": "1126628674193056",
+     "item": "Nike Revolution 7 Mens Road Running Shoes",
+     "amt": 2540.72,
+     "ordered": "2026-11-11",
+     "delivered": "2026-11-17",
+     "multi": true
+    }
+   ]
   }
  ],
  "donations": []
