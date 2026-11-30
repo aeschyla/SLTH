@@ -25,7 +25,7 @@
     <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option></select>
     <div id="ordbox"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_laz"></div>
     <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_shp"></div>
-    <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items. Dates look like 2026-11-11. You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
+    <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items. Dates can be 2026-11-11 or 11/11/2026 14:01 (day first, time is optional). You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
     </div>
     <div id="rankbox" class="hide"><label for="g_rank">Rankings — one per line</label><textarea id="g_rank" style="min-height:160px" placeholder="Rank 1: Angel M 290,970 11,111"></textarea><div id="pv_rank"></div>
     <p class="hint">Format: rank, name, total spent, prize (optional). Example: Rank 1: Angel M 290,970 11,111. A prize that is only numbers shows with a ₱ sign.</p></div>
@@ -55,24 +55,43 @@ function store(dirty=true){try{localStorage.setItem('adminData',JSON.stringify(D
 function tab(n){[1,2].forEach(i=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)})}
 
 /* parse pasted winners */
+function normDate(d,t){if(!d)return '';let iso=d.trim();const m=iso.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)iso=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');if(t){const[h,mi]=t.split(':');iso+=' '+h.padStart(2,'0')+':'+mi}return iso}
+function normPipe(s){const m=(s||'').trim().match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})(?:\s+(\d{1,2}:\d{2}))?$/);return m?normDate(m[1],m[2]):''}
+const DATE=/(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})(?:\s+(\d{1,2}:\d{2}))?/g;
+const ID=/^(?=[A-Z0-9]*\d)[A-Z0-9]{10,18}(\s|$)/i;
+function parseRow(t){
+  const multi=/[✔✓]/.test(t);t=t.replace(/[✔✓]/g,'').replace(/\s+/g,' ').trim();
+  const im=t.match(/^([A-Z0-9]{10,18})\s+(.*)$/i);if(!im)return null;
+  let rest=im[2],am=null;
+  const o=rest.match(/(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s+(\d[\d,]*(?:\.\d+)?)\s+(\d{1,2}:\d{2})(?!\d)/);
+  if(o){am=o[2];rest=rest.replace(o[0],o[1]+' '+o[3])}
+  const ds=[...rest.matchAll(DATE)];if(!ds.length)return null;
+  let pre=rest.slice(0,ds[0].index).trim();
+  if(am===null){const m=pre.match(/^(.*\S)\s+(\d[\d,]*(?:\.\d+)?)$/);if(m){pre=m[1];am=m[2]}}
+  if(!pre)return null;
+  return{id:im[1],item:pre,amt:am===null?null:parseFloat(am.replace(/,/g,'')),ordered:normDate(ds[0][1],ds[0][2]),delivered:ds[1]?normDate(ds[1][1],ds[1][2]):'',multi};
+}
 function parseWin(text){
   const rows=[];
-  for(const l of text.split(/\r?\n/)){const t=l.trim();if(!t)continue;if(/^\d{8,}/.test(t)||!rows.length)rows.push(t);else rows[rows.length-1]+=' '+t}
+  for(const l of text.split(/\r?\n/)){const t=l.replace(/\t/g,' ').trim();if(!t)continue;if(ID.test(t)||!rows.length)rows.push(t);else rows[rows.length-1]+=' '+t}
   const ok=[],bad=[];
   rows.forEach(t=>{
-    let w=null,m;const p=t.split(/\s*[|\t]\s*/);
-    if(p.length>=4)w={id:p[0],item:p[1],amt:num(p[2]),ordered:p[3]||'',delivered:p[4]||'',multi:/[✔✓]|^(y|yes|x|1)$/i.test(p[5]||'')};
-    else if(m=t.match(/^(\d{8,})\s+(.+?)\s+([\d,]+(?:\.\d+)?)\s+(\d{4}-\d{2}-\d{2})(?:\s+(\d{4}-\d{2}-\d{2}))?\s*([✔✓])?\s*$/))w={id:m[1],item:m[2].trim(),amt:num(m[3]),ordered:m[4],delivered:m[5]||'',multi:!!m[6]};
-    if(w&&/^\d{8,}$/.test(w.id)&&!isNaN(w.amt))ok.push(w);else bad.push(t);
+    let w=null;
+    if(t.includes('|')){const p=t.split(/\s*\|\s*/);if(p.length>=4&&p[0])w={id:p[0],item:p[1],amt:p[2].trim()===''?null:parseFloat(p[2].replace(/[₱,\s]/g,'')),ordered:normPipe(p[3]),delivered:normPipe(p[4]),multi:/[✔✓]|^(y|yes|x|1)$/i.test(p[5]||'')};if(w&&Number.isNaN(w.amt))w=null}
+    else w=parseRow(t);
+    if(w&&w.id&&w.item&&w.ordered)ok.push(w);else bad.push(t);
   });
   return{ok,bad};
 }
-const ser=a=>(a||[]).map(w=>[w.id,w.item,w.amt,w.ordered,w.delivered,w.multi?'✔':''].join(' | ')).join('\n');
+const ser=a=>(a||[]).map(w=>[w.id,w.item,w.amt??'',w.ordered,w.delivered,w.multi?'✔':''].join(' | ')).join('\n');
 function preview(k){
   const r=parseWin($('g_'+k).value),seen={},dup=[];r.ok.forEach(w=>{if(seen[w.id])dup.push(w.id);seen[w.id]=1});
   let h=$('g_'+k).value.trim()?`<p class="hint">${r.ok.length} order${r.ok.length===1?'':'s'} read.</p>`:'';
   if(dup.length)h+=`<div class="warn">Same order number appears twice: ${dup.map(esc).join(', ')}. Please check it.</div>`;
   if(r.bad.length)h+=`<div class="warn">Could not read ${r.bad.length} line(s):<br>${r.bad.map(esc).join('<br>')}</div>`;
+  const odd=r.ok.filter(w=>[w.ordered,w.delivered].some(x=>/ \d{1,2}:[6-9]\d$/.test(x))).map(w=>w.id),noa=r.ok.filter(w=>w.amt===null).map(w=>w.id);
+  if(odd.length)h+=`<div class="warn">The time looks wrong (minutes over 59) on: ${odd.map(esc).join(', ')}</div>`;
+  if(noa.length)h+=`<div class="warn">No amount found for: ${noa.map(esc).join(', ')}</div>`;
   $('pv_'+k).innerHTML=h;return r;
 }
 ['laz','shp'].forEach(k=>$('g_'+k).addEventListener('input',()=>preview(k)));
