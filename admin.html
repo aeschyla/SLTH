@@ -1,115 +1,59 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Admin · Shopee and Lazada Tipid Hacks</title>
+<title>Shopee and Lazada Tipid Hacks</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body><div class="wrap">
-<h1>Admin · Tipid Hacks</h1>
-<div class="card">
-  <p style="margin:0 0 6px"><b>Your changes are saved as a draft in this browser.</b> Visitors only see them after you publish:</p>
-  <ol class="hint" style="margin:0 0 8px;padding-left:20px"><li>Tap <b>Download data.json</b>.</li><li>In your GitHub repo, upload it and replace the old <b>data.json</b>.</li><li>Vercel updates the public site in about a minute.</li></ol>
-  <div class="actions" style="margin-top:0"><button class="btn" onclick="dl()">Download data.json</button><button class="btn ghost" onclick="resetLive()">Discard draft, reload live data</button></div>
-  <div class="warn hide" id="dirty">You have changes that are not published yet.</div>
-</div>
-<div class="tabs"><button class="on" id="t1" onclick="tab(1)">Giveaway Winners</button><button id="t2" onclick="tab(2)">Charity</button></div>
+<h1>Shopee and Lazada Tipid Hacks</h1>
+<p class="sub">Giveaway winners and charity updates</p>
+<div class="tabs" role="tablist"><button class="on" id="t1" onclick="tab(1)">Giveaway Winners</button><button id="t2" onclick="tab(2)">Donation</button></div>
 
 <section id="p1">
-  <div class="actions" style="margin:0 0 12px"><button class="btn" onclick="newG()">+ New giveaway</button></div>
-  <div class="card hide" id="gf">
-    <h2 id="gft">New giveaway</h2>
-    <label for="g_title">Giveaway title</label><input id="g_title">
-    <div class="row"><div><label for="g_dates">Campaign period</label><input id="g_dates"></div><div><label for="g_date">Announced on</label><input type="date" id="g_date"></div></div>
-    <label for="g_note">Message to winners (shown on the page)</label><textarea id="g_note" style="min-height:90px"></textarea>
-    <label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_laz"></div>
-    <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_shp"></div>
-    <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items. Dates look like 2026-11-11. You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
-    <div class="actions"><button class="btn" onclick="saveG()">Save giveaway</button><button class="btn ghost" onclick="closeG()">Cancel</button></div>
-  </div>
-  <div id="glist"></div>
+  <div class="pills" id="pills"></div>
+  <div id="gv"></div>
 </section>
 
 <section id="p2" class="hide">
-  <div class="card"><h2>Add a donation</h2>
-    <div class="row"><div><label for="d_date">Date</label><input type="date" id="d_date"></div><div><label for="d_amt">Amount (₱)</label><input type="number" id="d_amt" min="0" step="0.01" inputmode="decimal"></div></div>
-    <div class="row"><div><label for="d_shelter">Shelter / recipient</label><input id="d_shelter" list="sh"><datalist id="sh"></datalist></div><div><label for="d_src">Commission from</label><select id="d_src"><option>Lazada</option><option>Shopee</option><option>Both</option><option>Other</option></select></div></div>
-    <label for="d_note">Note (optional)</label><input id="d_note">
-    <div class="actions"><button class="btn" onclick="addDon()">Save donation</button></div></div>
-  <div class="card"><h2>Donation log</h2><p class="hint" id="dtot" style="margin:0 0 8px"></p><div id="dlist"></div><p class="hint" id="nod">Nothing logged yet.</p></div>
+  <div class="card"><h2>Total donated</h2><p class="total" id="tot">₱0.00</p>
+    <label for="fm">Show</label><select id="fm"></select><div id="by" style="margin-top:12px"></div></div>
+  <div class="card"><h2>Where it went</h2><div id="dl"></div><p class="hint" id="nod">No donations posted yet.</p></div>
 </section>
+<p class="hint hide" id="err">Could not load the data. Please refresh the page.</p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const peso=n=>'₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=d=>d?new Date(d+'T00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'}):'—';
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const num=s=>parseFloat(String(s).replace(/[₱,\s]/g,''));
-let D={giveaways:[],donations:[]},editId=null;
-function store(dirty=true){try{localStorage.setItem('adminData',JSON.stringify(D));if(dirty)localStorage.setItem('dirty','1')}catch(e){}$('dirty').classList.toggle('hide',!localStorage.getItem('dirty'))}
+const today=()=>new Date().toISOString().slice(0,10);
+let D={giveaways:[],donations:[]},sel=null;
 function tab(n){[1,2].forEach(i=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)})}
-
-/* parse pasted winners */
-function parseWin(text){
-  const rows=[];
-  for(const l of text.split(/\r?\n/)){const t=l.trim();if(!t)continue;if(/^\d{8,}/.test(t)||!rows.length)rows.push(t);else rows[rows.length-1]+=' '+t}
-  const ok=[],bad=[];
-  rows.forEach(t=>{
-    let w=null,m;const p=t.split(/\s*[|\t]\s*/);
-    if(p.length>=4)w={id:p[0],item:p[1],amt:num(p[2]),ordered:p[3]||'',delivered:p[4]||'',multi:/[✔✓]|^(y|yes|x|1)$/i.test(p[5]||'')};
-    else if(m=t.match(/^(\d{8,})\s+(.+?)\s+([\d,]+(?:\.\d+)?)\s+(\d{4}-\d{2}-\d{2})(?:\s+(\d{4}-\d{2}-\d{2}))?\s*([✔✓])?\s*$/))w={id:m[1],item:m[2].trim(),amt:num(m[3]),ordered:m[4],delivered:m[5]||'',multi:!!m[6]};
-    if(w&&/^\d{8,}$/.test(w.id)&&!isNaN(w.amt))ok.push(w);else bad.push(t);
-  });
-  return{ok,bad};
+function pills(){
+  const l=[...D.giveaways].sort((a,b)=>a.date.localeCompare(b.date)),t=today();
+  $('pills').innerHTML=l.map(g=>`<button class="pill${g.id===sel?' on':''}" onclick="sel='${g.id}';pills();showG()"><span>${esc(g.title)}</span><small>${g.date===t?'Today · ':g.date>t?'Upcoming · ':''}${fd(g.date)}</small></button>`).join('');
 }
-const ser=a=>(a||[]).map(w=>[w.id,w.item,w.amt,w.ordered,w.delivered,w.multi?'✔':''].join(' | ')).join('\n');
-function preview(k){
-  const r=parseWin($('g_'+k).value),seen={},dup=[];r.ok.forEach(w=>{if(seen[w.id])dup.push(w.id);seen[w.id]=1});
-  let h=$('g_'+k).value.trim()?`<p class="hint">${r.ok.length} order${r.ok.length===1?'':'s'} read.</p>`:'';
-  if(dup.length)h+=`<div class="warn">Same order number appears twice: ${dup.map(esc).join(', ')}. Please check it.</div>`;
-  if(r.bad.length)h+=`<div class="warn">Could not read ${r.bad.length} line(s):<br>${r.bad.map(esc).join('<br>')}</div>`;
-  $('pv_'+k).innerHTML=h;return r;
+function box(o,i,c){return `<div class="ord" style="--c:${c}"><div class="top"><span class="no">${i+1}</span><span class="ono">${esc(o.id)}</span></div><div class="pn">${esc(o.item)}</div><div class="grid"><div><small>Amount</small><b>${peso(o.amt)}</b></div><div><small>Ordered</small><b>${fd(o.ordered)}</b></div><div><small>Delivered</small><b>${fd(o.delivered)}</b></div></div>${o.multi?'<span class="badge">Multiple items</span>':''}</div>`}
+function col(name,c,arr){
+  if(!arr||!arr.length)return '';
+  return `<div class="plat" style="background:${c}">${name} · ${arr.length} winner${arr.length>1?'s':''}</div><div class="list">${arr.map((o,i)=>box(o,i,c)).join('')}</div>`;
 }
-['laz','shp'].forEach(k=>$('g_'+k).addEventListener('input',()=>preview(k)));
-
-/* giveaways */
-function renderG(){
-  const l=[...D.giveaways].sort((a,b)=>b.date.localeCompare(a.date));
-  $('glist').innerHTML=l.map(g=>`<div class="card"><div class="item" style="border:0;padding:0"><div><b>${esc(g.title)}</b><small>${fd(g.date)} · ${g.laz.length} Lazada · ${g.shp.length} Shopee</small></div><div><button class="lk" onclick="editG('${g.id}')">Edit</button><button class="x" onclick="delG('${g.id}')">Delete</button></div></div></div>`).join('')||'<p class="hint">No giveaways yet.</p>';
+function showG(){
+  const g=D.giveaways.find(x=>x.id===sel);
+  if(!g){$('gv').innerHTML='<p class="hint">No giveaways posted yet.</p>';return}
+  $('gv').innerHTML=`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}Announced ${fd(g.date)}</p></div>`+col('Lazada','var(--laz)',g.laz)+col('Shopee','var(--shp)',g.shp);
 }
-function openG(g){editId=g?g.id:null;$('gft').textContent=g?'Edit giveaway':'New giveaway';
-  $('g_title').value=g?g.title:'';$('g_dates').value=g?g.dates:'';$('g_date').value=g?g.date:new Date().toISOString().slice(0,10);$('g_note').value=g?g.note||'':'';
-  $('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';preview('laz');preview('shp');$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
-const newG=()=>openG(null),editG=id=>openG(D.giveaways.find(x=>x.id===id)),closeG=()=>{$('gf').classList.add('hide');editId=null};
-function saveG(){
-  const L=preview('laz'),S=preview('shp'),g={id:editId||uid(),title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,note:$('g_note').value.trim(),laz:L.ok,shp:S.ok};
-  if(!g.title||!g.date||(!g.laz.length&&!g.shp.length)){alert('Please add a title, the announcement date, and at least one winner.');return}
-  if(L.bad.length+S.bad.length&&!confirm('Some lines could not be read and will be left out. Save anyway?'))return;
-  D.giveaways=editId?D.giveaways.map(x=>x.id===editId?g:x):[...D.giveaways,g];store();closeG();renderG();
+function mlabel(m){if(m==='all')return 'All time';if(m[0]==='y')return m.slice(2)+' (whole year)';const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleString('en',{month:'long',year:'numeric'})}
+function charity(first){
+  const ds=D.donations,keep=first?'y:2026':$('fm').value;
+  const ys=[...new Set(['2026',...ds.map(d=>d.date.slice(0,4))])].sort().reverse(),ms=[...new Set(ds.map(d=>d.date.slice(0,7)))].sort().reverse(),o=['all',...ys.map(y=>'y:'+y),...ms];
+  $('fm').innerHTML=o.map(v=>`<option value="${v}">${mlabel(v)}</option>`).join('');$('fm').value=o.includes(keep)?keep:'all';
+  const m=$('fm').value,f=ds.filter(d=>m==='all'||d.date.startsWith(m[0]==='y'?m.slice(2):m)).sort((a,b)=>b.date.localeCompare(a.date)),tot=f.reduce((a,d)=>a+d.amt,0),by={};
+  f.forEach(d=>by[d.shelter]=(by[d.shelter]||0)+d.amt);$('tot').textContent=peso(tot);
+  $('by').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,a])=>`<div style="display:flex;justify-content:space-between"><b>${esc(s)}</b><span>${peso(a)}</span></div><div class="bar"><i style="width:${tot?a/tot*100:0}%"></i></div>`).join('');
+  $('dl').innerHTML=f.map(d=>`<div class="item"><div><b>${esc(d.shelter)}</b><small>${fd(d.date)} · ${esc(d.src)}${d.note?' · '+esc(d.note):''}</small></div><b>${peso(d.amt)}</b></div>`).join('');
+  $('nod').classList.toggle('hide',f.length>0);
 }
-function delG(id){if(!confirm('Delete this giveaway?'))return;D.giveaways=D.giveaways.filter(x=>x.id!==id);store();renderG()}
-
-/* donations */
-$('d_date').value=new Date().toISOString().slice(0,10);
-function renderD(){
-  const l=[...D.donations].sort((a,b)=>b.date.localeCompare(a.date));
-  $('dtot').textContent='Total logged: '+peso(l.reduce((a,d)=>a+d.amt,0));
-  $('dlist').innerHTML=l.map(d=>`<div class="item"><div><b>${esc(d.shelter)}</b><small>${fd(d.date)} · ${esc(d.src)}${d.note?' · '+esc(d.note):''}</small></div><div><b>${peso(d.amt)}</b><button class="x" onclick="delD('${d.id}')">Delete</button></div></div>`).join('');
-  $('nod').classList.toggle('hide',l.length>0);
-  $('sh').innerHTML=[...new Set(l.map(d=>d.shelter))].map(s=>`<option value="${esc(s)}">`).join('');
-}
-function addDon(){
-  const amt=num($('d_amt').value),shelter=$('d_shelter').value.trim(),date=$('d_date').value;
-  if(!(amt>0)||!shelter||!date){alert('Please fill in the date, amount, and shelter.');return}
-  D.donations.push({id:uid(),date,amt,shelter,src:$('d_src').value,note:$('d_note').value.trim()});store();$('d_amt').value='';$('d_note').value='';renderD();
-}
-function delD(id){if(!confirm('Delete this donation?'))return;D.donations=D.donations.filter(d=>d.id!==id);store();renderD()}
-
-/* publish */
-function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='data.json';a.click();try{localStorage.removeItem('dirty')}catch(e){}$('dirty').classList.add('hide')}
-async function resetLive(){if(!confirm('Throw away your draft and load what is live on the site?'))return;try{D=await(await fetch('data.json?'+Date.now())).json();try{localStorage.removeItem('dirty')}catch(e){}store(false);renderG();renderD()}catch(e){alert('Could not load data.json.')}}
-(async()=>{let l=null;try{l=JSON.parse(localStorage.getItem('adminData'))}catch(e){}
-  if(l&&l.giveaways)D=l;else{try{D=await(await fetch('data.json?'+Date.now())).json()}catch(e){}}
-  store(false);renderG();renderD()})();
+$('fm').addEventListener('change',()=>charity());
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;const t=today(),s=[...D.giveaways].sort((a,b)=>a.date.localeCompare(b.date));sel=(s.filter(g=>g.date<=t).pop()||s[0]||{}).id;pills();showG();charity(true)}).catch(()=>$('err').classList.remove('hide'));
 </script></body></html>
