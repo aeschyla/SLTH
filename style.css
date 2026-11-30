@@ -42,3 +42,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .r{display:flex;justify-content:space-between;gap:6px;font-size:.72rem}.r small{color:var(--mute)}.r b{font-weight:500}
 .badge{display:inline-block;background:var(--lav);border-radius:999px;padding:1px 9px;font-size:.68rem;margin-top:8px}
 @media (min-width:640px){.ono{font-size:.92rem}.pn{font-size:.88rem}.r{font-size:.8rem}.ord{padding:13px 15px}}
+.ranks{display:grid;gap:12px;max-width:460px}
+.rk{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 2px 12px rgba(217,106,149,.08)}
+.rn{flex:0 0 44px;height:44px;border-radius:50%;background:var(--lav);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.1rem}
+.rn.n1{background:#ffe9a8}.rn.n2{background:#e3e8ef}.rn.n3{background:#ffd9c2}
+.rb{flex:1;min-width:0}.rname{font-weight:600;margin-bottom:4px}
+.rk .r{font-size:.85rem;gap:14px}.rk .r b{text-align:right}
