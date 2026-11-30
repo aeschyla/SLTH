@@ -21,9 +21,14 @@
     <h2 id="gft">New giveaway</h2>
     <label for="g_title">Giveaway title</label><input id="g_title">
     <div class="row"><div><label for="g_dates">Campaign period</label><input id="g_dates"></div><div><label for="g_date">Announced on</label><input type="date" id="g_date"></div></div>
-    <label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_laz"></div>
+    <label for="g_type">Type</label>
+    <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option></select>
+    <div id="ordbox"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_laz"></div>
     <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items"></textarea><div id="pv_shp"></div>
     <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items. Dates look like 2026-11-11. You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
+    </div>
+    <div id="rankbox" class="hide"><label for="g_rank">Rankings — one per line</label><textarea id="g_rank" style="min-height:160px" placeholder="Rank 1: Angel M 290,970 11,111"></textarea><div id="pv_rank"></div>
+    <p class="hint">Format: rank, name, total spent, prize (optional). Example: Rank 1: Angel M 290,970 11,111. A prize that is only numbers shows with a ₱ sign.</p></div>
     <div class="actions"><button class="btn" onclick="saveG()">Save giveaway</button><button class="btn ghost" onclick="closeG()">Cancel</button></div>
   </div>
   <div id="glist"></div>
@@ -73,18 +78,38 @@ function preview(k){
 ['laz','shp'].forEach(k=>$('g_'+k).addEventListener('input',()=>preview(k)));
 
 /* giveaways */
+const amt=s=>{s=String(s).replace(/[₱\s]/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s.replace(/,/g,''))};
+function parseRank(text){
+  const ok=[],bad=[];
+  text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach((t,i)=>{
+    let r=null,m;const p=t.split(/\s*\|\s*/);
+    if(p.length>=3)r={rank:parseInt(p[0])||i+1,name:p[1],spent:amt(p[2]),prize:(p[3]||'').trim()};
+    else if(m=t.match(/^(?:rank\s*)?(\d+)\s*[:.)\-]?\s+(.+?)\s+(\d[\d,]*(?:\.\d+)?)(?:\s+(.*))?$/i))r={rank:+m[1],name:m[2].trim(),spent:amt(m[3]),prize:(m[4]||'').trim()};
+    if(r&&r.name&&!isNaN(r.spent))ok.push(r);else bad.push(t);
+  });
+  return{ok:ok.sort((a,b)=>a.rank-b.rank),bad};
+}
+const serR=a=>(a||[]).map(r=>[r.rank,r.name,r.spent,r.prize].join(' | ')).join('\n');
+function previewRank(){const r=parseRank($('g_rank').value);let h=$('g_rank').value.trim()?`<p class="hint">${r.ok.length} ranker${r.ok.length===1?'':'s'} read.</p>`:'';if(r.bad.length)h+=`<div class="warn">Could not read ${r.bad.length} line(s):<br>${r.bad.map(esc).join('<br>')}</div>`;$('pv_rank').innerHTML=h;return r}
+$('g_rank').addEventListener('input',previewRank);
+function typeUI(){const r=$('g_type').value==='rank';$('ordbox').classList.toggle('hide',r);$('rankbox').classList.toggle('hide',!r)}
 function renderG(){
   const l=[...D.giveaways].sort((a,b)=>b.date.localeCompare(a.date));
-  $('glist').innerHTML=l.map(g=>`<div class="card"><div class="item" style="border:0;padding:0"><div><b>${esc(g.title)}</b><small>${fd(g.date)} · ${g.laz.length} Lazada · ${g.shp.length} Shopee</small></div><div><button class="lk" onclick="editG('${g.id}')">Edit</button><button class="x" onclick="delG('${g.id}')">Delete</button></div></div></div>`).join('')||'<p class="hint">No giveaways yet.</p>';
+  $('glist').innerHTML=l.map(g=>`<div class="card"><div class="item" style="border:0;padding:0"><div><b>${esc(g.title)}</b><small>${fd(g.date)} · ${g.type==='rank'?(g.ranks||[]).length+' rankers':(g.laz||[]).length+' Lazada · '+(g.shp||[]).length+' Shopee'}</small></div><div><button class="lk" onclick="editG('${g.id}')">Edit</button><button class="x" onclick="delG('${g.id}')">Delete</button></div></div></div>`).join('')||'<p class="hint">No giveaways yet.</p>';
 }
 function openG(g){editId=g?g.id:null;$('gft').textContent=g?'Edit giveaway':'New giveaway';
   $('g_title').value=g?g.title:'';$('g_dates').value=g?g.dates:'';$('g_date').value=g?g.date:new Date().toISOString().slice(0,10);
-  $('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';preview('laz');preview('shp');$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
+  $('g_type').value=g&&g.type==='rank'?'rank':'orders';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
+  typeUI();preview('laz');preview('shp');previewRank();$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
 const newG=()=>openG(null),editG=id=>openG(D.giveaways.find(x=>x.id===id)),closeG=()=>{$('gf').classList.add('hide');editId=null};
 function saveG(){
-  const L=preview('laz'),S=preview('shp'),g={id:editId||uid(),title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,laz:L.ok,shp:S.ok};
-  if(!g.title||!g.date||(!g.laz.length&&!g.shp.length)){alert('Please add a title, the announcement date, and at least one winner.');return}
-  if(L.bad.length+S.bad.length&&!confirm('Some lines could not be read and will be left out. Save anyway?'))return;
+  const rank=$('g_type').value==='rank',g={id:editId||uid(),type:rank?'rank':'orders',title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,laz:[],shp:[]};
+  let bad=0;
+  if(rank){const R=previewRank();g.ranks=R.ok;bad=R.bad.length}
+  else{const L=preview('laz'),S=preview('shp');g.laz=L.ok;g.shp=S.ok;bad=L.bad.length+S.bad.length}
+  const n=rank?g.ranks.length:g.laz.length+g.shp.length;
+  if(!g.title||!g.date||!n){alert('Please add a title, the announcement date, and at least one winner.');return}
+  if(bad&&!confirm('Some lines could not be read and will be left out. Save anyway?'))return;
   D.giveaways=editId?D.giveaways.map(x=>x.id===editId?g:x):[...D.giveaways,g];store();closeG();renderG();
 }
 function delG(id){if(!confirm('Delete this giveaway?'))return;D.giveaways=D.giveaways.filter(x=>x.id!==id);store();renderG()}
