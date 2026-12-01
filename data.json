@@ -112,7 +112,7 @@
      "item": "Christy Ng Erin Small Wallet",
      "amt": 1701,
      "ordered": "2026-11-11 14:01",
-     "delivered": "2026-11-14 05:15",
+     "delivered": "2026-11-14 13:15",
      "multi": false,
      "reim": 1701
     },
@@ -148,7 +148,7 @@
      "item": "[B1T1] VICE CO. Dew It All Liquid Blush",
      "amt": 255,
      "ordered": "2026-11-11 01:14",
-     "delivered": "2026-11-13 02:26",
+     "delivered": "2026-11-13 14:26",
      "multi": true,
      "reim": 255
     },
@@ -157,7 +157,7 @@
      "item": "Judydoll 3D Four Partition 2 in 1 Highlight & Contour Palette",
      "amt": 251,
      "ordered": "2026-11-11 00:37",
-     "delivered": "2026-11-20 04:10",
+     "delivered": "2026-11-20 16:10",
      "multi": false,
      "reim": 251
     },
@@ -182,11 +182,11 @@
     {
      "id": "2611100C62W8SH",
      "item": "blk cosmetics soft blur powder blush",
-     "amt": null,
+     "amt": 159,
      "ordered": "2026-11-10 20:31",
      "delivered": "2026-11-10 20:31",
      "multi": false,
-     "reim": null
+     "reim": 159
     },
     {
      "id": "2611100PGKN4X5",
