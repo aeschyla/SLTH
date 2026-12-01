@@ -5,9 +5,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body><div class="wrap">
-<h1>Shopee and Lazada Tipid Hacks</h1>
-<p class="sub">Giveaway winners and charity updates</p>
-<div class="tabs" role="tablist"><button class="on" id="t1" onclick="tab(1)">Giveaway Winners</button><button id="t2" onclick="tab(2)">Donation</button></div>
+<span class="sp s1" aria-hidden="true">✦</span><span class="sp s2" aria-hidden="true">♥</span><span class="sp s3" aria-hidden="true">🐾</span><span class="sp s4" aria-hidden="true">✦</span><span class="sp s5" aria-hidden="true">🐾</span>
+<header class="hero"><a class="brand" href="https://www.facebook.com/share/g/19j1BJHDpf/" target="_blank" rel="noopener" title="Open our Facebook group">Shopee and Lazada Tipid Hacks</a>
+<p class="sub">Giveaway winners and donation updates 🐾</p></header>
+<div class="tabs" role="tablist"><button class="on" id="t1" onclick="tab(1)">🎁 Giveaway Winners</button><button id="t2" onclick="tab(2)">🐾 Donation</button></div>
 
 <section id="p1">
   <div class="pills" id="pills"></div>
@@ -15,10 +16,11 @@
 </section>
 
 <section id="p2" class="hide">
-  <div class="card"><h2>Total donated</h2><p class="total" id="tot">₱0.00</p>
+  <div class="card"><h2>🐾 Total donated</h2><p class="total" id="tot">₱0.00</p>
     <label for="fm">Show</label><select id="fm"></select><div id="by" style="margin-top:12px"></div></div>
-  <div class="card"><h2>Where it went</h2><div id="dl"></div><p class="hint" id="nod">No donations posted yet.</p></div>
+  <div class="card"><h2>Where it went</h2><div id="dl"></div><p class="hint" id="nod">No donations posted yet. Check back soon 🐾</p></div>
 </section>
+<footer class="foot"><p>Thank you for clicking our links 🐾</p><a class="btn" href="https://www.facebook.com/share/g/19j1BJHDpf/" target="_blank" rel="noopener">Join our Facebook group</a></footer>
 <p class="hint hide" id="err">Could not load the data. Please refresh the page.</p>
 </div>
 <script>
@@ -51,12 +53,17 @@ function grid(g){
 const money=n=>'₱'+Number(n).toLocaleString('en-PH');
 const prize=p=>/^[\d,]+(\.\d+)?$/.test(String(p).trim())?'₱'+String(p).trim():esc(p);
 function rankBox(r){return `<div class="rk"><div class="rn n${r.rank<=3?r.rank:0}">${r.rank}</div><div class="rb"><div class="rname">${esc(r.name)}</div><div class="r"><small>Total spent</small><b>${money(r.spent)}</b></div>${r.prize?`<div class="r"><small>Prize</small><b>${prize(r.prize)}</b></div>`:''}</div></div>`}
+function chips(g){
+  if(g.type==='rank')return `<div class="chips"><span class="chip">🏆 ${(g.ranks||[]).length} top spenders</span></div>`;
+  const L=g.laz||[],S=g.shp||[],tot=[...L,...S].reduce((a,o)=>a+(o.reim!=null?o.reim:(o.amt==null?0:Math.min(o.amt,CAP))),0);
+  return `<div class="chips"><span class="chip">🎉 ${L.length+S.length} winners</span>${L.length&&S.length?`<span class="chip">Lazada ${L.length} · Shopee ${S.length}</span>`:''}<span class="chip">Total reimbursed ${peso(tot)}</span></div>`;
+}
 function showG(){
   const g=D.giveaways.find(x=>x.id===sel);
   if(!g){$('gv').innerHTML='<p class="hint">No giveaways posted yet.</p>';return}
   const head=`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}Announced ${fd(g.date)}</p></div>`;
-  if(g.type==='rank'){$('gv').innerHTML=head+`<div class="ranks">${(g.ranks||[]).map(rankBox).join('')}</div>`;return}
-  $('gv').innerHTML=head+grid(g);
+  if(g.type==='rank'){$('gv').innerHTML=head+chips(g)+`<div class="ranks">${(g.ranks||[]).map(rankBox).join('')}</div>`;return}
+  $('gv').innerHTML=head+chips(g)+grid(g);
 }
 function mlabel(m){if(m==='all')return 'All time';if(m[0]==='y')return m.slice(2)+' (whole year)';const[y,mo]=m.split('-');return new Date(y,mo-1).toLocaleString('en',{month:'long',year:'numeric'})}
 function charity(first){
@@ -65,8 +72,8 @@ function charity(first){
   $('fm').innerHTML=o.map(v=>`<option value="${v}">${mlabel(v)}</option>`).join('');$('fm').value=o.includes(keep)?keep:'all';
   const m=$('fm').value,f=ds.filter(d=>m==='all'||d.date.startsWith(m[0]==='y'?m.slice(2):m)).sort((a,b)=>b.date.localeCompare(a.date)),tot=f.reduce((a,d)=>a+d.amt,0),by={};
   f.forEach(d=>by[d.shelter]=(by[d.shelter]||0)+d.amt);$('tot').textContent=peso(tot);
-  $('by').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,a])=>`<div style="display:flex;justify-content:space-between"><b>${esc(s)}</b><span>${peso(a)}</span></div><div class="bar"><i style="width:${tot?a/tot*100:0}%"></i></div>`).join('');
-  $('dl').innerHTML=f.map(d=>`<div class="item"><div><b>${esc(d.shelter)}</b><small>${fd(d.date)} · ${esc(d.src)}${d.note?' · '+esc(d.note):''}</small></div><b>${peso(d.amt)}</b></div>`).join('');
+  $('by').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,a])=>`<div style="display:flex;justify-content:space-between"><b>🐾 ${esc(s)}</b><span>${peso(a)}</span></div><div class="bar"><i style="width:${tot?a/tot*100:0}%"></i></div>`).join('');
+  $('dl').innerHTML=f.map(d=>`<div class="item"><div><b>🐾 ${esc(d.shelter)}</b><small>${fd(d.date)} · ${esc(d.src)}${d.note?' · '+esc(d.note):''}</small></div><b>${peso(d.amt)}</b></div>`).join('');
   $('nod').classList.toggle('hide',f.length>0);
 }
 $('fm').addEventListener('change',()=>charity());
