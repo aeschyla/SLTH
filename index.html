@@ -35,18 +35,18 @@ function pills(){
   const l=[...D.giveaways].sort((a,b)=>a.date.localeCompare(b.date)),t=today();
   $('pills').innerHTML=l.map(g=>`<button class="pill${g.id===sel?' on':''}" onclick="sel='${g.id}';pills();showG()"><span>${esc(g.title)}</span><small>${g.date===t?'Today · ':g.date>t?'Upcoming · ':''}${fd(g.date)}</small></button>`).join('');
 }
-function box(o,i,c){const rv=o.reim!=null?o.reim:(o.amt==null?null:Math.min(o.amt,CAP));return `<div class="ord" style="--c:${c}"><div class="top"><span class="no">${i+1}</span><span class="ono">${esc(o.id)}</span>${o.multi?'<span class="badge">Multiple items</span>':''}</div><div class="pn">${esc(o.item)}</div><div class="fields"><div class="f"><small>Amount</small><b>${o.amt==null?'—':peso(o.amt)}</b></div><div class="f"><small>Ordered</small><b>${fdt(o.ordered)}</b></div><div class="f"><small>Delivered</small><b>${fdt(o.delivered)}</b></div><div class="f amt"><small>Reimbursement amount</small><b>${rv==null?'—':peso(rv)}</b>${o.amt>CAP?`<span class="tm">capped at ${peso(CAP)}</span>`:''}</div></div></div>`}
+function box(o,i,c,lab='Delivered'){const rv=o.reim!=null?o.reim:(o.amt==null?null:Math.min(o.amt,CAP));return `<div class="ord" style="--c:${c}"><div class="top"><span class="no">${i+1}</span><span class="ono">${esc(o.id)}</span>${o.multi?'<span class="badge">Multiple items</span>':''}</div><div class="pn">${esc(o.item)}</div><div class="fields"><div class="f"><small>Amount</small><b>${o.amt==null?'—':peso(o.amt)}</b></div><div class="f"><small>Ordered</small><b>${fdt(o.ordered)}</b></div><div class="f"><small>${lab}</small><b>${fdt(o.delivered)}</b></div><div class="f amt"><small>Reimbursement amount</small><b>${rv==null?'—':peso(rv)}</b>${o.amt>CAP?`<span class="tm">capped at ${peso(CAP)}</span>`:''}</div></div></div>`}
 function plat(name,c){return `<div class="plat" style="background:${c}">${name} Winners</div>`}
 function grid(g){
   const L=g.laz||[],S=g.shp||[],n=Math.max(L.length,S.length);
   if(!n)return '';
   if(L.length&&S.length){
     let h=plat('Lazada','var(--laz)')+plat('Shopee','var(--shp)');
-    for(let i=0;i<n;i++)h+=(L[i]?box(L[i],i,'var(--laz)'):'<div></div>')+(S[i]?box(S[i],i,'var(--shp)'):'<div></div>');
+    for(let i=0;i<n;i++)h+=(L[i]?box(L[i],i,'var(--laz)'):'<div></div>')+(S[i]?box(S[i],i,'var(--shp)','Completed'):'<div></div>');
     return `<div class="cols">${h}</div>`;
   }
   const one=L.length?['Lazada','var(--laz)',L]:['Shopee','var(--shp)',S];
-  return `<div class="cols one">${plat(one[0],one[1])}${one[2].map((o,i)=>box(o,i,one[1])).join('')}</div>`;
+  return `<div class="cols one">${plat(one[0],one[1])}${one[2].map((o,i)=>box(o,i,one[1],L.length?'Delivered':'Completed')).join('')}</div>`;
 }
 const money=n=>'₱'+Number(n).toLocaleString('en-PH');
 const prize=p=>/^[\d,]+(\.\d+)?$/.test(String(p).trim())?'₱'+String(p).trim():esc(p);
