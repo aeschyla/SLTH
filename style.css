@@ -48,3 +48,4 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .rn.n1{background:#ffe9a8}.rn.n2{background:#e3e8ef}.rn.n3{background:#ffd9c2}
 .rb{flex:1;min-width:0}.rname{font-weight:600;margin-bottom:4px}
 .rk .r{font-size:.85rem;gap:14px}.rk .r b{text-align:right}
+.r.amt{display:block;margin:0 0 8px}.r.amt small{display:block}.r.amt b{display:block;text-align:left;font-size:.92rem;font-weight:600;color:var(--pinkd)}
