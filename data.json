@@ -12,7 +12,8 @@
      "amt": 1752.87,
      "ordered": "2026-11-11",
      "delivered": "2026-11-18",
-     "multi": false
+     "multi": false,
+     "reim": 1752.87
     },
     {
      "id": "1126546022431590",
@@ -20,7 +21,8 @@
      "amt": 1375,
      "ordered": "2026-11-11",
      "delivered": "2026-11-20",
-     "multi": true
+     "multi": true,
+     "reim": 1375
     },
     {
      "id": "1127449065173824",
@@ -28,7 +30,8 @@
      "amt": 16899.2,
      "ordered": "2026-11-11",
      "delivered": "2026-11-18",
-     "multi": false
+     "multi": false,
+     "reim": 16899.2
     },
     {
      "id": "1127345061937482",
@@ -36,7 +39,8 @@
      "amt": 1287.6,
      "ordered": "2026-11-10",
      "delivered": "2026-11-17",
-     "multi": true
+     "multi": true,
+     "reim": 1287.6
     },
     {
      "id": "1136403751200703",
@@ -44,7 +48,8 @@
      "amt": 363.09,
      "ordered": "2026-11-13",
      "delivered": "2026-11-15",
-     "multi": true
+     "multi": true,
+     "reim": 363.09
     },
     {
      "id": "1136314932231906",
@@ -52,7 +57,8 @@
      "amt": 195.36,
      "ordered": "2026-11-13",
      "delivered": "2026-11-16",
-     "multi": true
+     "multi": true,
+     "reim": 195.36
     },
     {
      "id": "1136148742916038",
@@ -60,7 +66,8 @@
      "amt": 978.45,
      "ordered": "2026-11-13",
      "delivered": "2026-11-19",
-     "multi": false
+     "multi": false,
+     "reim": 978.45
     },
     {
      "id": "1135911965743028",
@@ -68,7 +75,8 @@
      "amt": 112.86,
      "ordered": "2026-11-10",
      "delivered": "2026-11-12",
-     "multi": true
+     "multi": true,
+     "reim": 112.86
     },
     {
      "id": "1126900648291735",
@@ -76,7 +84,8 @@
      "amt": 84591,
      "ordered": "2026-11-12",
      "delivered": "2026-11-22",
-     "multi": false
+     "multi": false,
+     "reim": 50000
     },
     {
      "id": "1135619974382061",
@@ -84,7 +93,8 @@
      "amt": 2833.8,
      "ordered": "2026-11-11",
      "delivered": "2026-11-20",
-     "multi": false
+     "multi": false,
+     "reim": 2833.8
     },
     {
      "id": "1126628674193056",
@@ -92,7 +102,8 @@
      "amt": 2540.72,
      "ordered": "2026-11-11",
      "delivered": "2026-11-17",
-     "multi": true
+     "multi": true,
+     "reim": 2540.72
     }
    ],
    "shp": [
@@ -102,7 +113,8 @@
      "amt": 1701,
      "ordered": "2026-11-11 14:01",
      "delivered": "2026-11-14 05:15",
-     "multi": false
+     "multi": false,
+     "reim": 1701
     },
     {
      "id": "2611111BMJ7AKS",
@@ -110,7 +122,8 @@
      "amt": 619,
      "ordered": "2026-11-11 07:31",
      "delivered": "2026-11-18 13:39",
-     "multi": true
+     "multi": true,
+     "reim": 619
     },
     {
      "id": "26111120KXRV8G",
@@ -118,15 +131,17 @@
      "amt": 149,
      "ordered": "2026-11-11 12:09",
      "delivered": "2026-11-20 19:14",
-     "multi": false
+     "multi": false,
+     "reim": 149
     },
     {
      "id": "2611125B18D9MY",
      "item": "barenbliss BNB Roll To Definer Steel Mascara",
      "amt": 162,
-     "ordered": "12/11/2026 19:54",
+     "ordered": "2026-11-12",
      "delivered": "2026-11-22 16:07",
-     "multi": false
+     "multi": false,
+     "reim": 162
     },
     {
      "id": "2611110V0FPMUD",
@@ -134,7 +149,8 @@
      "amt": 255,
      "ordered": "2026-11-11 01:14",
      "delivered": "2026-11-13 02:26",
-     "multi": true
+     "multi": true,
+     "reim": 255
     },
     {
      "id": "2611110SXM1Q27",
@@ -142,7 +158,8 @@
      "amt": 251,
      "ordered": "2026-11-11 00:37",
      "delivered": "2026-11-20 04:10",
-     "multi": false
+     "multi": false,
+     "reim": 251
     },
     {
      "id": "26111120KXRV8G",
@@ -150,7 +167,8 @@
      "amt": 183,
      "ordered": "2026-11-11 12:09",
      "delivered": "2026-11-20 19:14",
-     "multi": false
+     "multi": false,
+     "reim": 183
     },
     {
      "id": "2611100F447UKD",
@@ -158,15 +176,17 @@
      "amt": 990,
      "ordered": "2026-11-10 03:28",
      "delivered": "2026-11-15 19:60",
-     "multi": false
+     "multi": false,
+     "reim": 990
     },
     {
      "id": "2611100C62W8SH",
      "item": "blk cosmetics soft blur powder blush",
-     "amt": 159,
+     "amt": null,
      "ordered": "2026-11-10 20:31",
      "delivered": "2026-11-10 20:31",
-     "multi": false
+     "multi": false,
+     "reim": null
     },
     {
      "id": "2611100PGKN4X5",
@@ -174,7 +194,8 @@
      "amt": 155,
      "ordered": "2026-11-10 18:20",
      "delivered": "2026-11-17 14:15",
-     "multi": false
+     "multi": false,
+     "reim": 155
     },
     {
      "id": "2611110U41G2O2",
@@ -182,7 +203,8 @@
      "amt": 5790,
      "ordered": "2026-11-11 09:01",
      "delivered": "2026-11-16 13:54",
-     "multi": false
+     "multi": false,
+     "reim": 5790
     }
    ],
    "type": "orders"
