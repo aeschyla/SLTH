@@ -25,8 +25,8 @@
     <label for="g_type">Type</label>
     <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option></select>
     <div id="ordbox"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_laz"></div>
-    <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_shp"></div>
-    <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items, then the reimbursement amount. If you leave the reimbursement amount out, it is filled in automatically as the order amount (maximum 50,000). You can change it per order after saving by tapping Edit. Dates can be 2026-11-11 or 11/11/2026 14:01 (day first, time is optional). Delivered times are always treated as PM. You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
+    <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Completed date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_shp"></div>
+    <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items, then the reimbursement amount. If you leave the reimbursement amount out, it is filled in automatically as the order amount (maximum 50,000). You can change it per order after saving by tapping Edit. Dates can be 2026-11-11 or 11/11/2026 14:01 (day first, time is optional). You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
     </div>
     <div id="rankbox" class="hide"><label for="g_rank">Rankings — one per line</label><textarea id="g_rank" style="min-height:160px" placeholder="Rank 1: Angel M 290,970 11,111"></textarea><div id="pv_rank"></div>
     <p class="hint">Format: rank, name, total spent, prize (optional). Example: Rank 1: Angel M 290,970 11,111. A prize that is only numbers shows with a ₱ sign.</p></div>
@@ -60,7 +60,6 @@ function normDate(d,t){if(!d)return '';let iso=d.trim();const m=iso.match(/^(\d{
 function normPipe(s){const m=(s||'').trim().match(/^(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})(?:\s+(\d{1,2}:\d{2}))?$/);return m?normDate(m[1],m[2]):''}
 const DATE=/(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})(?:\s+(\d{1,2}:\d{2}))?/g;
 const ID=/^(?=[A-Z0-9]*\d)[A-Z0-9]{10,18}(\s|$)/i;
-function pmTime(s){const p=(s||'').split(' ');if(p.length<2)return s||'';const[h,m]=p[1].split(':');return +h<12?p[0]+' '+String(+h+12).padStart(2,'0')+':'+m:s}
 function parseRow(t){
   const multi=/[✔✓]/.test(t);t=t.replace(/[✔✓]/g,'').replace(/\s+/g,' ').trim();
   const im=t.match(/^([A-Z0-9]{10,18})\s+(.*)$/i);if(!im)return null;
@@ -82,7 +81,6 @@ function parseWin(text){
     if(t.includes('|')){const p=t.split(/\s*\|\s*/);if(p.length>=4&&p[0])w={id:p[0],item:p[1],amt:p[2].trim()===''?null:parseFloat(p[2].replace(/[₱,\s]/g,'')),ordered:normPipe(p[3]),delivered:normPipe(p[4]),multi:/[✔✓]|^(y|yes|x|1)$/i.test(p[5]||''),reim:(p[6]||'').trim()===''?null:parseFloat(p[6].replace(/[₱,\s]/g,''))};if(w&&Number.isNaN(w.amt))w=null;if(w&&Number.isNaN(w.reim))w.reim=null}
     else w=parseRow(t);
     if(w&&w.reim==null)w.reim=w.amt==null?null:Math.min(w.amt,50000);
-    if(w)w.delivered=pmTime(w.delivered);
     if(w&&w.id&&w.item&&w.ordered)ok.push(w);else bad.push(t);
   });
   return{ok,bad};
