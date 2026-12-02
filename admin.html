@@ -24,7 +24,7 @@
     <div class="row"><div><label for="g_dates">Campaign period</label><input id="g_dates"></div><div><label for="g_date">Announced on</label><input type="date" id="g_date"></div></div>
     <label for="g_type">Type</label>
     <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option><option value="prizes">Prize list (with winner names)</option></select>
-    <div id="ordbox"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_laz"></div>
+    <div id="ordbox"><label for="g_count">Number of winners (optional, shown until you add the winners)</label><input id="g_count" type="number" min="1" inputmode="numeric"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_laz"></div>
     <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Completed date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_shp"></div>
     <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items, then the reimbursement amount. If you leave the reimbursement amount out, it is filled in automatically as the order amount (maximum 50,000). You can change it per order after saving by tapping Edit. Dates can be 2026-11-11 or 11/11/2026 14:01 (day first, time is optional). You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
     </div>
@@ -126,11 +126,11 @@ function renderG(){
 }
 function openG(g){editId=g?g.id:null;$('gft').textContent=g?'Edit giveaway':'New giveaway';
   $('g_title').value=g?g.title:'';$('g_dates').value=g?g.dates:'';$('g_date').value=g?g.date:new Date().toISOString().slice(0,10);
-  $('g_type').value=g&&['rank','prizes'].includes(g.type)?g.type:'orders';$('g_prizes').value=g?serP(g.prizes):'';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
+  $('g_type').value=g&&['rank','prizes'].includes(g.type)?g.type:'orders';$('g_prizes').value=g?serP(g.prizes):'';$('g_count').value=g&&g.count?g.count:'';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
   typeUI();preview('laz');preview('shp');previewRank();previewPrizes();$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
 const newG=()=>openG(null),editG=id=>openG(D.giveaways.find(x=>x.id===id)),closeG=()=>{$('gf').classList.add('hide');editId=null};
 function saveG(){
-  const t=$('g_type').value,g={id:editId||uid(),type:t,title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,laz:[],shp:[]};
+  const t=$('g_type').value,g={id:editId||uid(),type:t,title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,count:parseInt($('g_count').value)||null,laz:[],shp:[]};
   let bad=0;
   if(t==='rank'){const R=previewRank();g.ranks=R.ok;bad=R.bad.length}
   else if(t==='prizes'){g.prizes=previewPrizes().ok}
