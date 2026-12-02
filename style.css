@@ -87,3 +87,6 @@ a.btn{display:inline-block;text-decoration:none}
 .pill.on{background:#fff0f6;border-color:var(--pink);color:var(--pinkd);font-weight:600}.pill.on small{color:var(--mute)}
 @media (max-width:480px){.tabs{display:flex;width:100%}.tabs button{flex:1;padding:12px 8px;font-size:.95rem}}
 @media (prefers-reduced-motion:reduce){.tabs button{transition:none}}
+.pill{padding:10px 18px;font-size:1.02rem;max-width:300px;border-radius:14px}
+.pill small{font-size:.82rem;margin-top:1px}
+.lbl{font-size:.82rem}
