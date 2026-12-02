@@ -245,7 +245,8 @@
    "dates": "",
    "date": "",
    "laz": [],
-   "shp": []
+   "shp": [],
+   "count": 10
   },
   {
    "id": "romand",
@@ -254,7 +255,8 @@
    "dates": "",
    "date": "",
    "laz": [],
-   "shp": []
+   "shp": [],
+   "count": 10
   },
   {
    "id": "secret",
