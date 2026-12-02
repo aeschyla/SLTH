@@ -64,7 +64,7 @@ function showG(){
   if(!g){$('gv').innerHTML='<p class="hint">No giveaways posted yet.</p>';return}
   const head=`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}${g.date?'Announced '+fd(g.date):'Winners coming soon'}</p></div>`;
   if(g.type==='prizes'){const P=g.prizes||[],n=P.filter(p=>p.winner).length;$('gv').innerHTML=head+`<div class="chips"><span class="chip">🎁 ${P.length} prizes</span><span class="chip">🎉 ${n} winner${n===1?'':'s'} announced</span></div><div class="prizes">${P.map(prizeBox).join('')}</div>`;return}
-  if(!(g.laz||[]).length&&!(g.shp||[]).length){$('gv').innerHTML=head+'<div class="card">Winners will be announced soon 🎀</div>';return}
+  if(g.type!=='rank'&&!(g.laz||[]).length&&!(g.shp||[]).length){$('gv').innerHTML=head+`<div class="card">${g.count?g.count+' winners':'Winners'} will be announced soon 🎀</div>`;return}
   if(g.type==='rank'){$('gv').innerHTML=head+chips(g)+`<div class="ranks">${(g.ranks||[]).map(rankBox).join('')}</div>`;return}
   $('gv').innerHTML=head+chips(g)+grid(g);
 }
