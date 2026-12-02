@@ -78,3 +78,12 @@ a.btn{display:inline-block;text-decoration:none}
 .pz{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 2px 12px rgba(217,106,149,.08)}
 .pzn{font-weight:500;line-height:1.35}
 .pzw{font-size:.85rem;margin-top:3px;color:var(--pinkd);font-weight:600}.pzw.tba{color:var(--mute);font-weight:400}
+.tabs{display:inline-flex;gap:4px;background:#fff;padding:5px;border-radius:999px;box-shadow:0 3px 16px rgba(217,106,149,.14);max-width:none;margin-bottom:28px}
+.tabs button{flex:none;padding:12px 28px;font-size:1.05rem;font-weight:600;background:transparent;color:var(--mute);transition:background .2s,color .2s}
+.tabs button.on{background:var(--pink);color:#5b2a42;box-shadow:0 2px 8px rgba(217,106,149,.25)}
+.lbl{margin:0 0 8px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pill{padding:7px 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:.85rem;font-weight:500;max-width:210px}
+.pill small{font-size:.72rem}
+.pill.on{background:#fff0f6;border-color:var(--pink);color:var(--pinkd);font-weight:600}.pill.on small{color:var(--mute)}
+@media (max-width:480px){.tabs{display:flex;width:100%}.tabs button{flex:1;padding:12px 8px;font-size:.95rem}}
+@media (prefers-reduced-motion:reduce){.tabs button{transition:none}}
