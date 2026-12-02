@@ -23,13 +23,15 @@
     <label for="g_title">Giveaway title</label><input id="g_title">
     <div class="row"><div><label for="g_dates">Campaign period</label><input id="g_dates"></div><div><label for="g_date">Announced on</label><input type="date" id="g_date"></div></div>
     <label for="g_type">Type</label>
-    <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option></select>
+    <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option><option value="prizes">Prize list (with winner names)</option></select>
     <div id="ordbox"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_laz"></div>
     <label for="g_shp">Shopee winners — one order per line</label><textarea id="g_shp" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Completed date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_shp"></div>
     <p class="hint">Format: order no, product name, amount, order date, delivered date, then ✔ if the order has multiple items, then the reimbursement amount. If you leave the reimbursement amount out, it is filled in automatically as the order amount (maximum 50,000). You can change it per order after saving by tapping Edit. Dates can be 2026-11-11 or 11/11/2026 14:01 (day first, time is optional). You can paste lines separated by spaces, by | or by tabs (spreadsheet columns).</p>
     </div>
     <div id="rankbox" class="hide"><label for="g_rank">Rankings — one per line</label><textarea id="g_rank" style="min-height:160px" placeholder="Rank 1: Angel M 290,970 11,111"></textarea><div id="pv_rank"></div>
     <p class="hint">Format: rank, name, total spent, prize (optional). Example: Rank 1: Angel M 290,970 11,111. A prize that is only numbers shows with a ₱ sign.</p></div>
+    <div id="prizebox" class="hide"><label for="g_prizes">Prizes — one per line: Prize | Winner name</label><textarea id="g_prizes" style="min-height:260px" placeholder="iPhone 17 | Juan D.&#10;MacBook Neo"></textarea><div id="pv_prizes"></div>
+    <p class="hint">Leave the winner name out until you know it. The page shows "Winner to be announced". Later, tap Edit and add the names after the | symbol.</p></div>
     <div class="actions"><button class="btn" onclick="saveG()">Save giveaway</button><button class="btn ghost" onclick="closeG()">Cancel</button></div>
   </div>
   <div id="glist"></div>
@@ -113,23 +115,28 @@ function parseRank(text){
 const serR=a=>(a||[]).map(r=>[r.rank,r.name,r.spent,r.prize].join(' | ')).join('\n');
 function previewRank(){const r=parseRank($('g_rank').value);let h=$('g_rank').value.trim()?`<p class="hint">${r.ok.length} ranker${r.ok.length===1?'':'s'} read.</p>`:'';if(r.bad.length)h+=`<div class="warn">Could not read ${r.bad.length} line(s):<br>${r.bad.map(esc).join('<br>')}</div>`;$('pv_rank').innerHTML=h;return r}
 $('g_rank').addEventListener('input',previewRank);
-function typeUI(){const r=$('g_type').value==='rank';$('ordbox').classList.toggle('hide',r);$('rankbox').classList.toggle('hide',!r)}
+function parsePrizes(text){return{ok:text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const p=l.split(/\s*\|\s*/);return{prize:p[0],winner:(p[1]||'').trim()}}),bad:[]}}
+const serP=a=>(a||[]).map(x=>x.winner?x.prize+' | '+x.winner:x.prize).join('\n');
+function previewPrizes(){const r=parsePrizes($('g_prizes').value);$('pv_prizes').innerHTML=r.ok.length?`<p class="hint">${r.ok.length} prize${r.ok.length===1?'':'s'}, ${r.ok.filter(x=>x.winner).length} with a winner name.</p>`:'';return r}
+$('g_prizes').addEventListener('input',previewPrizes);
+function typeUI(){const t=$('g_type').value;$('ordbox').classList.toggle('hide',t!=='orders');$('rankbox').classList.toggle('hide',t!=='rank');$('prizebox').classList.toggle('hide',t!=='prizes')}
 function renderG(){
   const l=[...D.giveaways].sort((a,b)=>b.date.localeCompare(a.date));
-  $('glist').innerHTML=l.map(g=>`<div class="card"><div class="item" style="border:0;padding:0"><div><b>${esc(g.title)}</b><small>${fd(g.date)} · ${g.type==='rank'?(g.ranks||[]).length+' rankers':(g.laz||[]).length+' Lazada · '+(g.shp||[]).length+' Shopee'}</small></div><div><button class="lk" onclick="editG('${g.id}')">Edit</button><button class="x" onclick="delG('${g.id}')">Delete</button></div></div></div>`).join('')||'<p class="hint">No giveaways yet.</p>';
+  $('glist').innerHTML=l.map(g=>`<div class="card"><div class="item" style="border:0;padding:0"><div><b>${esc(g.title)}</b><small>${g.date?fd(g.date):'No date yet'} · ${g.type==='rank'?(g.ranks||[]).length+' rankers':g.type==='prizes'?(g.prizes||[]).length+' prizes · '+(g.prizes||[]).filter(p=>p.winner).length+' winners':(g.laz||[]).length+' Lazada · '+(g.shp||[]).length+' Shopee'}</small></div><div><button class="lk" onclick="editG('${g.id}')">Edit</button><button class="x" onclick="delG('${g.id}')">Delete</button></div></div></div>`).join('')||'<p class="hint">No giveaways yet.</p>';
 }
 function openG(g){editId=g?g.id:null;$('gft').textContent=g?'Edit giveaway':'New giveaway';
   $('g_title').value=g?g.title:'';$('g_dates').value=g?g.dates:'';$('g_date').value=g?g.date:new Date().toISOString().slice(0,10);
-  $('g_type').value=g&&g.type==='rank'?'rank':'orders';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
-  typeUI();preview('laz');preview('shp');previewRank();$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
+  $('g_type').value=g&&['rank','prizes'].includes(g.type)?g.type:'orders';$('g_prizes').value=g?serP(g.prizes):'';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
+  typeUI();preview('laz');preview('shp');previewRank();previewPrizes();$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
 const newG=()=>openG(null),editG=id=>openG(D.giveaways.find(x=>x.id===id)),closeG=()=>{$('gf').classList.add('hide');editId=null};
 function saveG(){
-  const rank=$('g_type').value==='rank',g={id:editId||uid(),type:rank?'rank':'orders',title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,laz:[],shp:[]};
+  const t=$('g_type').value,g={id:editId||uid(),type:t,title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,laz:[],shp:[]};
   let bad=0;
-  if(rank){const R=previewRank();g.ranks=R.ok;bad=R.bad.length}
+  if(t==='rank'){const R=previewRank();g.ranks=R.ok;bad=R.bad.length}
+  else if(t==='prizes'){g.prizes=previewPrizes().ok}
   else{const L=preview('laz'),S=preview('shp');g.laz=L.ok;g.shp=S.ok;bad=L.bad.length+S.bad.length}
-  const n=rank?g.ranks.length:g.laz.length+g.shp.length;
-  if(!g.title||!g.date||!n){alert('Please add a title, the announcement date, and at least one winner.');return}
+  if(!g.title){alert('Please add a title.');return}
+  if((t==='rank'&&!g.ranks.length)||(t==='prizes'&&!g.prizes.length)){alert('Please add at least one line.');return}
   if(bad&&!confirm('Some lines could not be read and will be left out. Save anyway?'))return;
   D.giveaways=editId?D.giveaways.map(x=>x.id===editId?g:x):[...D.giveaways,g];store();closeG();renderG();
 }
