@@ -22,6 +22,8 @@
     <h2 id="gft">New giveaway</h2>
     <label for="g_title">Giveaway title</label><input id="g_title">
     <div class="row"><div><label for="g_dates">Campaign period</label><input id="g_dates"></div><div><label for="g_date">Announced on</label><input type="date" id="g_date"></div></div>
+    <label for="g_theme">Background theme</label>
+    <select id="g_theme"><option value="">Plain (pink)</option><option value="movie">Movie night (paws, hearts, stars)</option></select>
     <label for="g_type">Type</label>
     <select id="g_type" onchange="typeUI()"><option value="orders">Order winners (Lazada and Shopee)</option><option value="rank">Top spenders ranking</option><option value="prizes">Prize list (with winner names)</option></select>
     <div id="ordbox"><label for="g_count">Number of winners (optional, shown until you add the winners)</label><input id="g_count" type="number" min="1" inputmode="numeric"><label for="g_laz">Lazada winners — one order per line</label><textarea id="g_laz" style="min-height:200px" placeholder="Order No. | Product name | Amount | Order date | Delivered date | ✔ if multiple items | Reimbursement amount"></textarea><div id="pv_laz"></div>
@@ -126,11 +128,11 @@ function renderG(){
 }
 function openG(g){editId=g?g.id:null;$('gft').textContent=g?'Edit giveaway':'New giveaway';
   $('g_title').value=g?g.title:'';$('g_dates').value=g?g.dates:'';$('g_date').value=g?g.date:new Date().toISOString().slice(0,10);
-  $('g_type').value=g&&['rank','prizes'].includes(g.type)?g.type:'orders';$('g_prizes').value=g?serP(g.prizes):'';$('g_count').value=g&&g.count?g.count:'';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
+  $('g_type').value=g&&['rank','prizes'].includes(g.type)?g.type:'orders';$('g_prizes').value=g?serP(g.prizes):'';$('g_count').value=g&&g.count?g.count:'';$('g_theme').value=g&&g.theme?g.theme:'';$('g_laz').value=g?ser(g.laz):'';$('g_shp').value=g?ser(g.shp):'';$('g_rank').value=g?serR(g.ranks):'';
   typeUI();preview('laz');preview('shp');previewRank();previewPrizes();$('gf').classList.remove('hide');scrollTo({top:$('gf').offsetTop-10})}
 const newG=()=>openG(null),editG=id=>openG(D.giveaways.find(x=>x.id===id)),closeG=()=>{$('gf').classList.add('hide');editId=null};
 function saveG(){
-  const t=$('g_type').value,g={id:editId||uid(),type:t,title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,count:parseInt($('g_count').value)||null,laz:[],shp:[]};
+  const t=$('g_type').value,g={id:editId||uid(),type:t,title:$('g_title').value.trim(),dates:$('g_dates').value.trim(),date:$('g_date').value,count:parseInt($('g_count').value)||null,theme:$('g_theme').value,laz:[],shp:[]};
   let bad=0;
   if(t==='rank'){const R=previewRank();g.ranks=R.ok;bad=R.bad.length}
   else if(t==='prizes'){g.prizes=previewPrizes().ok}
