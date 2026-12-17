@@ -33,7 +33,7 @@ const tm=d=>{const t=(d||'').split(' ')[1];if(!t)return '';const[h,m]=t.split(':
 const fdt=d=>d?fd(d)+(tm(d)?`<span class="tm">${tm(d)}</span>`:''):'—';
 const today=()=>new Date().toISOString().slice(0,10);
 let D={giveaways:[],donations:[]},sel=null;
-function tab(n){[1,2].forEach(i=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)})}
+function tab(n){if(n===2)document.body.classList.remove('theme-movie');else showG();[1,2].forEach(i=>{$('p'+i).classList.toggle('hide',i!==n);$('t'+i).classList.toggle('on',i===n)})}
 const noWin=g=>g.type!=='rank'&&g.type!=='prizes'&&!(g.laz||[]).length&&!(g.shp||[]).length;
 function pills(){
   const l=[...D.giveaways].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')),t=today();
@@ -63,8 +63,10 @@ function chips(g){
 function prizeBox(p,i){return `<div class="pz"><span class="no" style="--c:var(--lav)">${i+1}</span><div><div class="pzn">${esc(p.prize)}</div>${p.winner?`<div class="pzw">🎉 ${esc(p.winner)}</div>`:'<div class="pzw tba">Winner name: updating soon 🎀</div>'}</div></div>`}
 function showG(){
   const g=D.giveaways.find(x=>x.id===sel);
+  if(document.body)document.body.classList.toggle('theme-movie',!!g&&g.theme==='movie');
   if(!g){$('gv').innerHTML='<p class="hint">No giveaways posted yet.</p>';return}
-  const head=`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}${g.date?'Announced '+fd(g.date):(noWin(g)?'Winners coming soon':'')}</p></div>`;
+  const ban=g.theme==='movie'?'<div class="mv"><div class="mv-t">Bring Me!</div><div class="mv-s">Avengers: Doomsday · pets, popcorn and movie night 🐾🍿</div><div class="mv-e" aria-hidden="true">🐱🍿🎬</div></div>':'';
+  const head=ban+`<div class="head"><h2>${esc(g.title)}</h2><p>${g.dates?'Campaign period: '+esc(g.dates)+' · ':''}${g.date?'Announced '+fd(g.date):(noWin(g)?'Winners coming soon':'')}</p></div>`;
   if(g.type==='prizes'){const P=g.prizes||[],n=P.filter(p=>p.winner).length;$('gv').innerHTML=head+`<div class="chips"><span class="chip">🎁 ${P.length} prizes</span>${n?`<span class="chip">🎉 ${n} winner${n===1?'':'s'} announced</span>`:''}</div><div class="prizes">${P.map(prizeBox).join('')}</div>`;return}
   if(noWin(g)){$('gv').innerHTML=head+`<div class="card">${g.count?g.count+' winners':'Winners'} will be announced soon 🎀</div>`;return}
   if(g.type==='rank'){$('gv').innerHTML=head+chips(g)+`<div class="ranks">${(g.ranks||[]).map(rankBox).join('')}</div>`;return}
