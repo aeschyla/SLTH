@@ -400,6 +400,30 @@
    ],
    "laz": [],
    "shp": []
+  },
+  {
+   "id": "avengers",
+   "type": "prizes",
+   "title": "Bring Me! Avengers: Doomsday Cinema Giveaway",
+   "dates": "",
+   "date": "",
+   "prizes": [
+    {
+     "prize": "Avengers: Doomsday · SM Megamall · Fri, Dec 18, 7:00 PM · 3 seats + popcorn treat",
+     "winner": ""
+    },
+    {
+     "prize": "Avengers: Doomsday · SM Megamall · Sat, Dec 19, 7:00 PM · 1 seat + popcorn treat",
+     "winner": ""
+    },
+    {
+     "prize": "Avengers: Doomsday · SM Fairview · Sun, Dec 20, 11:40 AM · 6 seats + popcorn treat",
+     "winner": ""
+    }
+   ],
+   "laz": [],
+   "shp": [],
+   "theme": "movie"
   }
  ],
  "donations": []
